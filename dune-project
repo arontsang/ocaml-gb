@@ -19,7 +19,7 @@
  (name gameboy)
  (synopsis "A short synopsis")
  (description "A longer description")
- (depends ocaml)
+ (depends ocaml js_of_ocaml js_of_ocaml-lwt)
  (tags
   ("add topics" "to describe" your project)))
 

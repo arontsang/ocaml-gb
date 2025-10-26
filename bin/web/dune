@@ -1,0 +1,9 @@
+(executables
+ (names gameboy)
+ (libraries js_of_ocaml-lwt gameboy_lib)
+ (modes js wasm)
+ (preprocess
+  (pps js_of_ocaml-ppx)))
+(alias
+   (name default)
+   (deps gameboy.bc.js index.html))
