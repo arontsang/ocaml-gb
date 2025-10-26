@@ -1,0 +1,12 @@
+(executables
+ (names cubes)
+ (libraries js_of_ocaml-lwt)
+ (modes js wasm)
+ (preprocess
+  (pps js_of_ocaml-ppx)))
+
+
+
+(alias
+ (name default)
+ (deps cubes.bc.js index.html))
