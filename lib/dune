@@ -1,5 +1,5 @@
 (library
  (name gameboy_lib)
- (libraries ))
+ (libraries bigstringaf stdint))
 
 (include_subdirs unqualified)
