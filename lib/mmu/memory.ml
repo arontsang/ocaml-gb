@@ -21,6 +21,13 @@ type address =
   | MainMemory of memory_address
   | Register of Registers.address
 
+let address_from_word (word: Stdint.Uint16.t) : address =
+  let addr = { offset = word } in
+  MainMemory(addr)
+
+let address_from_register (reg: Registers.address) : address =
+  Register(reg)
+
 let write_byte (memory: t) (addr: address) (value: Stdint.Uint8.t) =
   match addr with
   | Register(addr) ->
