@@ -1,10 +1,20 @@
+
 type t = {
   registers: Registers.t;
+  memory: (char, Bigarray.int8_unsigned_elt, Bigarray.c_layout) Bigarray.Array1.t;
 }
+
 
 type memory_address = {
   t: Stdint.Uint16.t;
 }
+
+let create  (): t =
+{
+  registers = Registers.create ();
+  memory = Bigarray.Array1.create Bigarray.char Bigarray.c_layout 65536;
+}
+
 
 
 type address =
