@@ -1,5 +1,6 @@
 
 type t = {
+  pc: Stdint.Uint16.t;
   data : (char, Bigarray.int8_unsigned_elt, Bigarray.c_layout) Bigarray.Array1.t;
 }
 
@@ -8,9 +9,13 @@ type address = {
   offset: Stdint.Uint8.t;
 }
 
+
 let create () : t =
-  let data = Bigarray.Array1.create Bigarray.char Bigarray.c_layout 9 in
-  { data }
+  let data = Bigarray.Array1.create Bigarray.char Bigarray.c_layout 11 in
+  {
+    pc = Stdint.Uint16.of_int 0x0150;
+    data;
+  }
 
 let register_a = { offset = Stdint.Uint8.of_int 0 }
 let register_f = { offset = Stdint.Uint8.of_int 1 }
@@ -24,7 +29,10 @@ let register_e = { offset = Stdint.Uint8.of_int 5 }
 let register_h = { offset = Stdint.Uint8.of_int 6 }
 let register_l = { offset = Stdint.Uint8.of_int 7 }
 
-let register_flags = { offset = Stdint.Uint8.of_int 8 }
+let register_sp = { offset = Stdint.Uint8.of_int 8 }
+
+
+let register_flags = { offset = Stdint.Uint8.of_int 10 }
 
 let register_af = register_a
 let register_bc = register_b
