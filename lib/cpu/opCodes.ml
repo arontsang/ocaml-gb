@@ -37,6 +37,20 @@ let add_word (memory: Memory.t) (left: Memory.address) (right: Memory.address) (
   Memory.write_word memory dst (Stdint.Uint16.of_int result)
 
 
+let sub_byte (memory: Memory.t) (left: Memory.address) (right: Memory.address) (dst: Memory.address) =
+  let left = Memory.read_byte memory left in
+  let right = Memory.read_byte memory right in
+  let left = Stdint.Uint8.to_int left in
+  let right = Stdint.Uint8.to_int right in
+  let result = left - right in
+  let carry = right > left in
+  let (&) = Int.logand in
+  let half_carry = (left & 0x0F) < (right & 0x0F) in
+  Registers.set_flag memory.registers Registers.HalfCarry half_carry;
+  Registers.set_flag memory.registers Registers.Carry carry;
+  Registers.set_flag memory.registers Registers.Subtract true;
+  Registers.set_flag memory.registers Registers.Zero (result == 0);
+  Memory.write_byte memory dst (Stdint.Uint8.of_int result)
 
 
 let load_byte (memory: Memory.t) (src: Memory.address) (dst: Memory.address) =
