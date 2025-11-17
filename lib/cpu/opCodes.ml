@@ -7,8 +7,37 @@ type t =
   | DecrementByte of (Registers.address)
   | DecrementWord of (Registers.address)
 
-let (+) = Stdint.Uint16.(+)
-let (-) = Stdint.Uint16.(-)
+
+let add_byte (memory: Memory.t) (left: Memory.address) (right: Memory.address) (dst: Memory.address) =
+  let left = Memory.read_byte memory left in
+  let right = Memory.read_byte memory right in
+  let left = Stdint.Uint8.to_int left in
+  let right = Stdint.Uint8.to_int right in
+  let result = left + right in
+  let carry = result > 0xFF in
+  let (&) = Int.logand in
+  let half_carry = (left & 0x0F) + (right & 0x0F) > 0x0F in
+  Registers.set_flag memory.registers Registers.HalfCarry half_carry;
+  Registers.set_flag memory.registers Registers.Carry carry;
+  Registers.set_flag memory.registers Registers.Subtract false;
+  Memory.write_byte memory dst (Stdint.Uint8.of_int result)
+
+let add_word (memory: Memory.t) (left: Memory.address) (right: Memory.address) (dst: Memory.address) =
+  let left = Memory.read_word memory left in
+  let right = Memory.read_word memory right in
+  let left = Stdint.Uint16.to_int left in
+  let right = Stdint.Uint16.to_int right in
+  let result = left + right in
+  let carry = result > 0xFFFF in
+  let (&) = Int.logand in
+  let half_carry = (left & 0x0FFF) + (right & 0x0FFF) > 0x0FFF in
+  Registers.set_flag memory.registers Registers.HalfCarry half_carry;
+  Registers.set_flag memory.registers Registers.Carry carry;
+  Registers.set_flag memory.registers Registers.Subtract false;
+  Memory.write_word memory dst (Stdint.Uint16.of_int result)
+
+
+
 
 let load_byte (memory: Memory.t) (src: Memory.address) (dst: Memory.address) =
   let value = Memory.read_byte memory src in
@@ -19,29 +48,33 @@ let load_word (memory: Memory.t) (src: Memory.address) (dst: Memory.address) =
   Memory.write_word memory dst value
 
 let increment_word (memory: Memory.t) (src: Registers.address) =
+  let (+) = Stdint.Uint16.(+) in
   let src = Memory.address_from_register src in
   let value = Memory.read_word memory src in
   let value = Stdint.Uint16.one + value in
   Memory.write_word memory src value
 let decrement_word (memory: Memory.t) (src: Registers.address) =
+  let (-) = Stdint.Uint16.(-) in
   let src = Memory.address_from_register src in
   let value = Memory.read_word memory src in
   let value = value - Stdint.Uint16.one in
   Memory.write_word memory src value
 
 let increment_byte(memory: Memory.t) (src: Registers.address) =
+  let (+) = Stdint.Uint8.(+) in
   let src = Memory.address_from_register src in
   let value = Memory.read_byte memory src in
-  let value = Stdint.Uint8.add Stdint.Uint8.one value in
+  let value = Stdint.Uint8.one + value in
   Memory.write_byte memory src value
 let decrement_byte(memory: Memory.t) (src: Registers.address) =
+  let (-) = Stdint.Uint8.(-) in
   let src = Memory.address_from_register src in
   let value = Memory.read_byte memory src in
-  let value = Stdint.Uint8.sub value Stdint.Uint8.one in
+  let value = value - Stdint.Uint8.one in
   Memory.write_byte memory src value
 
 let fetch_execute (memory: Memory.t): unit =
-  let pc = Memory.read_word memory (Memory.address_from_register Registers.register_pc) in
+  let pc = memory.registers.pc in
   let op = Memory.read_byte memory (Memory.address_from_word pc) in
   let op = Stdint.Uint8.to_int op in
   match (op) with
@@ -71,7 +104,7 @@ let fetch_execute (memory: Memory.t): unit =
   | 0x05 -> (* inc bc *)
     decrement_byte memory Registers.register_b
   | 0x06 -> (* inc bc *)
-    let source = pc + Stdint.Uint16.one in
+    let source = Stdint.Uint16.add memory.registers.pc Stdint.Uint16.one in
     let source = Memory.address_from_word source in
     let destination = Memory.address_from_register Registers.register_b in
     load_byte memory source destination
@@ -87,7 +120,7 @@ let fetch_execute (memory: Memory.t): unit =
     raise (Failure "Unimplemented")
 
   | 0x01 -> (* ld bc, imm16 *)
-    let source = pc + Stdint.Uint16.one in
+    let source = Stdint.Uint16.add memory.registers.pc Stdint.Uint16.one in
     let source = Memory.address_from_word source in
     let destination = Memory.address_from_register Registers.register_bc in
     load_word memory source destination
@@ -97,7 +130,7 @@ let fetch_execute (memory: Memory.t): unit =
     let destination = Memory.address_from_register Registers.register_a in
     load_byte memory source destination
   | 0x11 -> (* ld de, imm16 *)
-    let source = pc + Stdint.Uint16.one in
+    let source = Stdint.Uint16.add memory.registers.pc Stdint.Uint16.one in
     let source = Memory.address_from_word source in
     let destination = Memory.address_from_register Registers.register_de in
     load_word memory source destination
@@ -107,7 +140,7 @@ let fetch_execute (memory: Memory.t): unit =
     let destination = Memory.address_from_register Registers.register_a in
     load_word memory source destination
   | 0x21 -> (* ld hl, imm16 *)
-    let source = pc + Stdint.Uint16.one in
+    let source = Stdint.Uint16.add memory.registers.pc Stdint.Uint16.one in
     let source = Memory.address_from_word source in
     let destination = Memory.address_from_register Registers.register_hl in
     load_word memory source destination
@@ -118,7 +151,7 @@ let fetch_execute (memory: Memory.t): unit =
     Load (source, destination) *)
 
   | 0x08 -> (* load sp *)
-    let address = pc + Stdint.Uint16.of_int 1 in
+    let address = Stdint.Uint16.add memory.registers.pc Stdint.Uint16.one in
     let address = Memory.address_from_word address in
     load_word memory address (Memory.address_from_register Registers.register_sp)
   | 0x0A -> (* ld a, [r16mem] *)
