@@ -7,6 +7,20 @@ let fetch_execute (memory: Memory.t): unit =
   match (op) with
   | 0x00 ->
     Operations.advance_pc memory 1
+  | 0x20 ->
+    let flag = Registers.get_flag memory.registers Registers.Zero in
+    if Bool.not flag then
+      (* Operations.advance_pc memory 1; *)
+      Operations.jump_relative memory
+    else
+      Operations.advance_pc memory 2;
+  | 0x30 ->
+    let flag = Registers.get_flag memory.registers Registers.Carry in
+    if Bool.not flag then
+      (* Operations.advance_pc memory 1; *)
+      Operations.jump_relative memory
+    else
+      Operations.advance_pc memory 2;
 
 
   | 0x03 -> (* inc bc *)
@@ -184,28 +198,19 @@ let fetch_execute (memory: Memory.t): unit =
     Operations.load_word memory address (Memory.address_from_register Registers.register_sp);
     Operations.advance_pc memory 3;
   | 0x18 -> (* jmp relative *)
-    let offset = Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
-    let offset = Memory.address_from_word offset in
-    let offset = Memory.read_byte memory offset in
-    Operations.jump_relative memory offset
+    Operations.jump_relative memory
   | 0x28 -> (* jmp relative if zero *)
-    let zero = Registers.get_flag memory.registers Registers.Zero in
-    if zero then
-      let offset = Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
-      let offset = Memory.address_from_word offset in
-      let offset = Memory.read_byte memory offset in
-      let offset = Stdint.Uint8.add offset  Stdint.Uint8.one in
-      Operations.jump_relative memory offset
+    let flag = Registers.get_flag memory.registers Registers.Zero in
+    if flag then
+      (* Operations.advance_pc memory 1; *)
+      Operations.jump_relative memory
     else
       Operations.advance_pc memory 2;
   | 0x38 -> (* jmp relative if carry *)
-    let zero = Registers.get_flag memory.registers Registers.Carry in
-    if zero then
-      let offset = Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
-      let offset = Memory.address_from_word offset in
-      let offset = Memory.read_byte memory offset in
-      let offset = Stdint.Uint8.add offset  Stdint.Uint8.one in
-      Operations.jump_relative memory offset
+    let flag = Registers.get_flag memory.registers Registers.Carry in
+    if flag then
+      (* Operations.advance_pc memory 1; *)
+      Operations.jump_relative memory
     else
       Operations.advance_pc memory 2;
 

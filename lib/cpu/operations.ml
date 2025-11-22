@@ -128,7 +128,10 @@ let rotate_right (memory: Memory.t)(target: Registers.address): unit =
   let value = value in
   Memory.write_byte memory target value
 
-let jump_relative (memory: Memory.t)(offset: Stdint.uint8): unit =
+let jump_relative (memory: Memory.t): unit =
+  let offset = Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
+  let offset = Memory.address_from_word offset in
+  let offset = Memory.read_byte memory offset in
   let offset = Stdint.Uint8.to_int8 offset in
   let offset = Stdint.Int8.to_int offset in
   let pc = !(memory.registers.pc) in
