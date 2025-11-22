@@ -1,6 +1,6 @@
 
 type t = {
-  pc: Stdint.Uint16.t;
+  pc: Stdint.Uint16.t ref;
   data : (char, Bigarray.int8_unsigned_elt, Bigarray.c_layout) Bigarray.Array1.t;
 }
 
@@ -13,7 +13,7 @@ type address = {
 let create () : t =
   let data = Bigarray.Array1.create Bigarray.char Bigarray.c_layout 11 in
   {
-    pc = Stdint.Uint16.of_int 0x0150;
+    pc = ref (Stdint.Uint16.of_int 0x0150);
     data;
   }
 

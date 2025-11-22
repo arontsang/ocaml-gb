@@ -127,3 +127,7 @@ let rotate_right (memory: Memory.t)(target: Registers.address): unit =
   let value = Stdint.Uint8.shift_right value 1 in
   let value = value in
   Memory.write_byte memory target value
+let advance_pc (memory: Memory.t)(size: int): unit =
+  let (+) = Stdint.Uint16.(+) in
+  let size = Stdint.Uint16.of_int size in
+  memory.registers.pc := !(memory.registers.pc) + size;
