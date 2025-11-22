@@ -396,4 +396,45 @@ let fetch_execute (memory: Memory.t): unit =
   | 0x5f -> (* ld register register *)
     reg_load memory Registers.register_a Registers.register_e
 
+
+  | 0x60 -> (* ld register register *)
+    reg_load memory Registers.register_b Registers.register_h
+  | 0x61 -> (* ld register register *)
+    reg_load memory Registers.register_c Registers.register_h
+  | 0x62 -> (* ld register register *)
+    reg_load memory Registers.register_d Registers.register_h
+  | 0x63 -> (* ld register register *)
+    reg_load memory Registers.register_e Registers.register_h
+  | 0x64 -> (* ld register register *)
+    reg_load memory Registers.register_h Registers.register_h
+  | 0x65 -> (* ld register register *)
+    reg_load memory Registers.register_l Registers.register_h
+  | 0x66 -> (* ld register register *)
+    let source = Memory.read_word memory (Memory.address_from_register Registers.register_hl) in
+    let source = Memory.address_from_word source in
+    Operations.load_byte memory source (Memory.address_from_register Registers.register_h);
+    Operations.advance_pc memory 1;
+  | 0x67 -> (* ld register register *)
+    reg_load memory Registers.register_a Registers.register_h
+
+  | 0x68 -> (* ld register register *)
+    reg_load memory Registers.register_b Registers.register_l
+  | 0x69 -> (* ld register register *)
+    reg_load memory Registers.register_c Registers.register_l
+  | 0x6a -> (* ld register register *)
+    reg_load memory Registers.register_d Registers.register_l
+  | 0x6b -> (* ld register register *)
+    reg_load memory Registers.register_e Registers.register_l
+  | 0x6c -> (* ld register register *)
+    reg_load memory Registers.register_h Registers.register_l
+  | 0x6d -> (* ld register register *)
+    reg_load memory Registers.register_l Registers.register_l
+  | 0x6e -> (* ld register register *)
+    let source = Memory.read_word memory (Memory.address_from_register Registers.register_hl) in
+    let source = Memory.address_from_word source in
+    Operations.load_byte memory source (Memory.address_from_register Registers.register_l);
+    Operations.advance_pc memory 1;
+  | 0x6f -> (* ld register register *)
+    reg_load memory Registers.register_a Registers.register_l
+
   | _ -> raise (Failure "Unrecognized instruction")
