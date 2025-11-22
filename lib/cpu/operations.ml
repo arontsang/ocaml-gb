@@ -139,4 +139,29 @@ let jump_relative (memory: Memory.t)(offset: Stdint.uint8): unit =
 let advance_pc (memory: Memory.t)(size: int): unit =
   let (+) = Stdint.Uint16.(+) in
   let size = Stdint.Uint16.of_int size in
-  memory.registers.pc := !(memory.registers.pc) + size;
+  memory.registers.pc := !(memory.registers.pc) + size
+let daa (memory: Memory.t): unit =
+  let value = Memory.read_byte memory (Memory.address_from_register Registers.register_a) in
+  let value = Stdint.Uint8.to_int value in
+  let half_carry = Registers.get_flag memory.registers Registers.HalfCarry in
+  let carry = Registers.get_flag memory.registers Registers.Carry in
+  let subtract = Registers.get_flag memory.registers Registers.Subtract in
+  let correction = 0 in
+  let (&) = Int.logand in
+  let correction = if (value & 0x0F) > 0x09 || half_carry then
+      Int.logor correction 0x06
+    else
+      correction in
+  let correction = if value > 0x99 || carry then
+      Int.logor correction 0x60
+    else
+      correction in
+  let value = if subtract == false then
+      value + correction
+    else
+      value - correction in
+  let _ = Registers.set_flag memory.registers Registers.HalfCarry false in
+  let _ = Registers.set_flag memory.registers Registers.Carry (correction >= 0x60) in
+  let _ = Registers.set_flag memory.registers Registers.Zero (value == 0) in
+  let value = Stdint.Uint8.of_int value in
+  Memory.write_byte memory (Memory.address_from_register Registers.register_a) value

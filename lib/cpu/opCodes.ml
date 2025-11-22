@@ -78,6 +78,9 @@ let fetch_execute (memory: Memory.t): unit =
   | 0x17 -> (* rla *)
     Operations.rotate_left memory Registers.register_a;
     Operations.advance_pc memory 1;
+  | 0x27 -> (* DAA  https://blog.ollien.com/posts/gb-daa/ *)
+    Operations.daa memory;
+    Operations.advance_pc memory 1;
   | 0x1F -> (* rra *)
     Operations.rotate_right memory Registers.register_a;
     Operations.advance_pc memory 1;
