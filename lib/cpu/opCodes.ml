@@ -81,6 +81,12 @@ let fetch_execute (memory: Memory.t): unit =
   | 0x27 -> (* DAA  https://blog.ollien.com/posts/gb-daa/ *)
     Operations.daa memory;
     Operations.advance_pc memory 1;
+  | 0x37 -> (* SCF  https://blog.ollien.com/posts/gb-daa/ *)
+    let flags = Memory.read_byte memory (Memory.address_from_register Registers.register_flags) in
+    let flags = Stdint.Uint8.logand flags (Stdint.Uint8.of_int 0x80) in
+    let flags = Stdint.Uint8.logor  flags (Stdint.Uint8.of_int 0x10) in
+    Memory.write_byte memory (Memory.address_from_register Registers.register_flags) flags;
+    Operations.advance_pc memory 1;
   | 0x1F -> (* rra *)
     Operations.rotate_right memory Registers.register_a;
     Operations.advance_pc memory 1;
