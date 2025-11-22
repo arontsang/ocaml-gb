@@ -145,7 +145,6 @@ let fetch_execute (memory: Memory.t): unit =
     Operations.load_byte memory source destination;
     Operations.increment_word memory Registers.register_hl;
     Operations.advance_pc memory 1;
-
   | 0x3A -> (* ld a, (HL-) *)
     let destination = Memory.address_from_register Registers.register_a in
     let source = Memory.read_word memory (Memory.address_from_register Registers.register_hl) in
@@ -153,6 +152,27 @@ let fetch_execute (memory: Memory.t): unit =
     Operations.load_byte memory source destination;
     Operations.decrement_word memory Registers.register_hl;
     Operations.advance_pc memory 1;
+
+  | 0x0E -> (* ld C u8 *)
+    let destination = Memory.address_from_register Registers.register_c in
+    let source =  Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
+    Operations.load_byte memory source destination;
+    Operations.advance_pc memory 2;
+  | 0x1E -> (* ld E u8 *)
+    let destination = Memory.address_from_register Registers.register_e in
+    let source =  Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
+    Operations.load_byte memory source destination;
+    Operations.advance_pc memory 2;
+  | 0x2E -> (* ld L u8 *)
+    let destination = Memory.address_from_register Registers.register_l in
+    let source =  Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
+    Operations.load_byte memory source destination;
+    Operations.advance_pc memory 2;
+  | 0x3E -> (* ld A u8 *)
+    let destination = Memory.address_from_register Registers.register_a in
+    let source =  Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
+    Operations.load_byte memory source destination;
+    Operations.advance_pc memory 2;
 
 
   | 0x09 -> (* add hl bc *)
