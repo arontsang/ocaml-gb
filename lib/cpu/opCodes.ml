@@ -95,6 +95,11 @@ let fetch_execute (memory: Memory.t): unit =
     let value = Stdint.Uint8.lognot value in
     Memory.write_byte memory (Memory.address_from_register Registers.register_a) value;
     Operations.advance_pc memory 1;
+  | 0x3F -> (* CCF *)
+    let flags = Memory.read_byte memory (Memory.address_from_register Registers.register_flags) in
+    let flags = Stdint.Uint8.logxor flags (Registers.flag_mask Registers.Carry) in
+    Memory.write_byte memory (Memory.address_from_register Registers.register_flags) flags;
+    Operations.advance_pc memory 1
   | 0x01 -> (* ld bc, imm16 *)
     let source = Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
     let source = Memory.address_from_word source in

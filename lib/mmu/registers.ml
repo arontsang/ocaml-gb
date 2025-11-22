@@ -68,24 +68,24 @@ let read_word (registers: t) (address: address) : Stdint.Uint16.t =
 
 type flags = Zero | Subtract | HalfCarry | Carry
 
+let flag_mask (flag: flags): Stdint.Uint8.t =
+  match flag with
+  | Zero -> Stdint.Uint8.of_int 0x80
+  | Subtract -> Stdint.Uint8.of_int 0x40
+  | HalfCarry -> Stdint.Uint8.of_int 0x20
+  | Carry -> Stdint.Uint8.of_int 0x10
+
 let set_flag (registers: t) (flag: flags) (value: bool) : unit =
   let flags_value = read_byte registers register_f in
-  let flags_int = Stdint.Uint8.to_int flags_value in
-  let flag_bit =
-    match flag with
-    | Zero -> 7
-    | Subtract -> 6
-    | HalfCarry -> 5
-    | Carry -> 4
+  let flag_bit = flag_mask flag
   in
-  let new_flags_int =
+  let flags_value =
     if value then
-      flags_int lor (1 lsl flag_bit)
+      Stdint.Uint8.logor flags_value flag_bit
     else
-      flags_int land lnot (1 lsl flag_bit)
+      Stdint.Uint8.logand flags_value (Stdint.Uint8.lognot flag_bit)
   in
-  let new_flags_value = Stdint.Uint8.of_int new_flags_int in
-  write_byte registers register_f new_flags_value
+  write_byte registers register_f flags_value
 let get_flag (registers: t) (flag: flags) : bool =
   let flags_value = read_byte registers register_f in
   let flags_int = Stdint.Uint8.to_int flags_value in
