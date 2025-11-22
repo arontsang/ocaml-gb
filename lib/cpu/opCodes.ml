@@ -108,7 +108,23 @@ let fetch_execute (memory: Memory.t): unit =
     let source = Memory.read_word memory (Memory.address_from_register Registers.register_de) in
     let source = Memory.address_from_word source in
     let destination = Memory.address_from_register Registers.register_a in
-    Operations.load_word memory source destination
+    Operations.load_word memory source destination;
+    Operations.advance_pc memory 1;
+  | 0x22 -> (* ld hl+, a *)
+    let source = Memory.read_word memory (Memory.address_from_register Registers.register_hl) in
+    let source = Memory.address_from_word source in
+    let destination = Memory.address_from_register Registers.register_a in
+    Operations.load_word memory source destination;
+    Operations.increment_word memory Registers.register_hl;
+    Operations.advance_pc memory 1;
+  | 0x32 -> (* ld hl-, a *)
+    let source = Memory.read_word memory (Memory.address_from_register Registers.register_hl) in
+    let source = Memory.address_from_word source in
+    let destination = Memory.address_from_register Registers.register_a in
+    Operations.load_word memory source destination;
+    Operations.decrement_word memory Registers.register_hl;
+    Operations.advance_pc memory 1;
+
   | 0x21 -> (* ld hl, imm16 *)
     let source = Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
     let source = Memory.address_from_word source in
@@ -131,8 +147,18 @@ let fetch_execute (memory: Memory.t): unit =
     let offset = Memory.address_from_word offset in
     let offset = Memory.read_byte memory offset in
     Operations.jump_relative memory offset
-  | 0x28 -> (* jmp relative *)
+  | 0x28 -> (* jmp relative if zero *)
     let zero = Registers.get_flag memory.registers Registers.Zero in
+    if zero then
+      let offset = Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
+      let offset = Memory.address_from_word offset in
+      let offset = Memory.read_byte memory offset in
+      let offset = Stdint.Uint8.add offset  Stdint.Uint8.one in
+      Operations.jump_relative memory offset
+    else
+      Operations.advance_pc memory 2;
+  | 0x38 -> (* jmp relative if carry *)
+    let zero = Registers.get_flag memory.registers Registers.Carry in
     if zero then
       let offset = Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
       let offset = Memory.address_from_word offset in
