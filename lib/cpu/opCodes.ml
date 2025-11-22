@@ -72,9 +72,6 @@ let fetch_execute (memory: Memory.t): unit =
   | 0x07 -> (* rlca *)
     Operations.rotate_left_carry memory Registers.register_a;
     Operations.advance_pc memory 1;
-  | 0x0F -> (* rrca *)
-    Operations.rotate_right_carry memory Registers.register_a;
-    Operations.advance_pc memory 1;
   | 0x17 -> (* rla *)
     Operations.rotate_left memory Registers.register_a;
     Operations.advance_pc memory 1;
@@ -87,8 +84,16 @@ let fetch_execute (memory: Memory.t): unit =
     let flags = Stdint.Uint8.logor  flags (Stdint.Uint8.of_int 0x10) in
     Memory.write_byte memory (Memory.address_from_register Registers.register_flags) flags;
     Operations.advance_pc memory 1;
+  | 0x0F -> (* rrca *)
+    Operations.rotate_right_carry memory Registers.register_a;
+    Operations.advance_pc memory 1;
   | 0x1F -> (* rra *)
     Operations.rotate_right memory Registers.register_a;
+    Operations.advance_pc memory 1;
+  | 0x2F -> (* cpl *)
+    let value = Memory.read_byte memory (Memory.address_from_register Registers.register_a) in
+    let value = Stdint.Uint8.lognot value in
+    Memory.write_byte memory (Memory.address_from_register Registers.register_a) value;
     Operations.advance_pc memory 1;
   | 0x01 -> (* ld bc, imm16 *)
     let source = Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
