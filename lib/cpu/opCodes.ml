@@ -74,18 +74,70 @@ let decrement_word (memory: Memory.t) (src: Registers.address) =
   let value = value - Stdint.Uint16.one in
   Memory.write_word memory src value
 
-let increment_byte(memory: Memory.t) (src: Registers.address) =
+let increment_byte(memory: Memory.t) (src: Registers.address): unit =
   let (+) = Stdint.Uint8.(+) in
   let src = Memory.address_from_register src in
   let value = Memory.read_byte memory src in
   let value = Stdint.Uint8.one + value in
   Memory.write_byte memory src value
-let decrement_byte(memory: Memory.t) (src: Registers.address) =
+let decrement_byte(memory: Memory.t) (src: Registers.address): unit =
   let (-) = Stdint.Uint8.(-) in
   let src = Memory.address_from_register src in
   let value = Memory.read_byte memory src in
   let value = value - Stdint.Uint8.one in
   Memory.write_byte memory src value
+let rotate_left_carry(memory: Memory.t) (target: Registers.address): unit =
+  let target = Memory.address_from_register target in
+  let value = Memory.read_byte memory target in
+  let (+) = Stdint.Uint8.(+) in
+  let carry = Stdint.Uint8.logand value (Stdint.Uint8.of_int 128) in
+  let carry = Stdint.Uint8.shift_right carry 7 in
+  let value = Stdint.Uint8.shift_left value 1 in
+  let value = value + carry in
+  Memory.write_byte memory target value;
+  let ( * ) = Stdint.Uint8.( * ) in
+  let flags = Memory.address_from_register Registers.register_flags in
+  let flag_values = Stdint.Uint8.of_int 16 in
+  let flag_values = carry * flag_values in
+  Memory.write_byte memory flags flag_values
+let rotate_left(memory: Memory.t) (target: Registers.address): unit =
+  let target = Memory.address_from_register target in
+  let value = Memory.read_byte memory target in
+  let carry = Stdint.Uint8.logand value (Stdint.Uint8.of_int 128) in
+  let carry = Stdint.Uint8.shift_right carry 7 in
+  let value = Stdint.Uint8.shift_left value 1 in
+  Memory.write_byte memory target value;
+  let ( * ) = Stdint.Uint8.( * ) in
+  let flags = Memory.address_from_register Registers.register_flags in
+  let flag_values = Stdint.Uint8.of_int 16 in
+  let flag_values = carry * flag_values in
+  Memory.write_byte memory flags flag_values
+let rotate_right_carry (memory: Memory.t)(target: Registers.address): unit =
+  let target = Memory.address_from_register target in
+  let value = Memory.read_byte memory target in
+  let carry = Stdint.Uint8.logand value Stdint.Uint8.one in
+  let ( * ) = Stdint.Uint8.( * ) in
+  let flags = Memory.address_from_register Registers.register_flags in
+  let flag_values = Stdint.Uint8.of_int 16 in
+  let flag_values = carry * flag_values in
+  Memory.write_byte memory flags flag_values;
+  let (+) = Stdint.Uint8.(+) in
+  let carry = Stdint.Uint8.shift_left carry 7 in
+  let value = Stdint.Uint8.shift_right value 1 in
+  let value = value + carry in
+  Memory.write_byte memory target value
+let rotate_right (memory: Memory.t)(target: Registers.address): unit =
+  let target = Memory.address_from_register target in
+  let value = Memory.read_byte memory target in
+  let carry = Stdint.Uint8.logand value Stdint.Uint8.one in
+  let ( * ) = Stdint.Uint8.( * ) in
+  let flags = Memory.address_from_register Registers.register_flags in
+  let flag_values = Stdint.Uint8.of_int 16 in
+  let flag_values = carry * flag_values in
+  Memory.write_byte memory flags flag_values;
+  let value = Stdint.Uint8.shift_right value 1 in
+  let value = value in
+  Memory.write_byte memory target value
 
 let fetch_execute (memory: Memory.t): unit =
   let pc = memory.registers.pc in
@@ -125,14 +177,13 @@ let fetch_execute (memory: Memory.t): unit =
 
 
   | 0x07 -> (* rlca *)
-    raise (Failure "Unimplemented")
+    rotate_left_carry memory Registers.register_a
   | 0x0F -> (* rrca *)
-    raise (Failure "Unimplemented")
+    rotate_right_carry memory Registers.register_a
   | 0x17 -> (* rla *)
-    raise (Failure "Unimplemented")
+    rotate_left memory Registers.register_a
   | 0x1F -> (* rra *)
-    raise (Failure "Unimplemented")
-
+    rotate_right memory Registers.register_a
   | 0x01 -> (* ld bc, imm16 *)
     let source = Stdint.Uint16.add memory.registers.pc Stdint.Uint16.one in
     let source = Memory.address_from_word source in
