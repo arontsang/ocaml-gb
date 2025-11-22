@@ -12,13 +12,13 @@ let fetch_execute (memory: Memory.t): unit =
   | 0x03 -> (* inc bc *)
     Operations.increment_word memory Registers.register_bc;
     Operations.advance_pc memory 1;
-  | 0x18 -> (* inc de *)
+  | 0x13 -> (* inc de *)
     Operations.increment_word memory (Registers.register_de);
     Operations.advance_pc memory 1;
-  | 0x28 -> (* inc hl *)
+  | 0x23 -> (* inc hl *)
     Operations.increment_word memory (Registers.register_hl);
     Operations.advance_pc memory 1;
-  | 0x38 -> (* inc sp *)
+  | 0x33 -> (* inc sp *)
     Operations.increment_word memory (Registers.register_sp);
     Operations.advance_pc memory 1;
   | 0x0B -> (* inc bc *)
@@ -126,29 +126,45 @@ let fetch_execute (memory: Memory.t): unit =
     let address = Memory.address_from_word address in
     Operations.load_word memory address (Memory.address_from_register Registers.register_sp);
     Operations.advance_pc memory 3;
+  | 0x18 -> (* jmp relative *)
+    let offset = Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
+    let offset = Memory.address_from_word offset in
+    let offset = Memory.read_byte memory offset in
+    Operations.jump_relative memory offset
+  | 0x28 -> (* jmp relative *)
+    let zero = Registers.get_flag memory.registers Registers.Zero in
+    if zero then
+      let offset = Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
+      let offset = Memory.address_from_word offset in
+      let offset = Memory.read_byte memory offset in
+      let offset = Stdint.Uint8.add offset  Stdint.Uint8.one in
+      Operations.jump_relative memory offset
+    else
+      Operations.advance_pc memory 2;
+
   | 0x0A -> (* ld a, (BC) *)
     let destination = Memory.address_from_register Registers.register_a in
     let source = Memory.read_word memory (Memory.address_from_register Registers.register_bc) in
-    let source = Memory.address_from_word destination in
+    let source = Memory.address_from_word source in
     Operations.load_byte memory source destination;
     Operations.advance_pc memory 1;
   | 0x1A -> (* ld a, (DE) *)
     let destination = Memory.address_from_register Registers.register_a in
     let source = Memory.read_word memory (Memory.address_from_register Registers.register_de) in
-    let source = Memory.address_from_word destination in
+    let source = Memory.address_from_word source in
     Operations.load_byte memory source destination;
     Operations.advance_pc memory 1;
   | 0x2A -> (* ld a, (HL+) *)
     let destination = Memory.address_from_register Registers.register_a in
     let source = Memory.read_word memory (Memory.address_from_register Registers.register_hl) in
-    let source = Memory.address_from_word destination in
+    let source = Memory.address_from_word source in
     Operations.load_byte memory source destination;
     Operations.increment_word memory Registers.register_hl;
     Operations.advance_pc memory 1;
   | 0x3A -> (* ld a, (HL-) *)
     let destination = Memory.address_from_register Registers.register_a in
     let source = Memory.read_word memory (Memory.address_from_register Registers.register_hl) in
-    let source = Memory.address_from_word destination in
+    let source = Memory.address_from_word source in
     Operations.load_byte memory source destination;
     Operations.decrement_word memory Registers.register_hl;
     Operations.advance_pc memory 1;
@@ -156,21 +172,25 @@ let fetch_execute (memory: Memory.t): unit =
   | 0x0E -> (* ld C u8 *)
     let destination = Memory.address_from_register Registers.register_c in
     let source =  Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
+    let source = Memory.address_from_word source in
     Operations.load_byte memory source destination;
     Operations.advance_pc memory 2;
   | 0x1E -> (* ld E u8 *)
     let destination = Memory.address_from_register Registers.register_e in
     let source =  Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
+    let source = Memory.address_from_word source in
     Operations.load_byte memory source destination;
     Operations.advance_pc memory 2;
   | 0x2E -> (* ld L u8 *)
     let destination = Memory.address_from_register Registers.register_l in
     let source =  Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
+    let source = Memory.address_from_word source in
     Operations.load_byte memory source destination;
     Operations.advance_pc memory 2;
   | 0x3E -> (* ld A u8 *)
     let destination = Memory.address_from_register Registers.register_a in
     let source =  Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
+    let source = Memory.address_from_word source in
     Operations.load_byte memory source destination;
     Operations.advance_pc memory 2;
 
