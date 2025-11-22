@@ -126,11 +126,32 @@ let fetch_execute (memory: Memory.t): unit =
     let address = Memory.address_from_word address in
     Operations.load_word memory address (Memory.address_from_register Registers.register_sp);
     Operations.advance_pc memory 3;
-  | 0x0A -> (* ld a, [r16mem] *)
-    let source = Memory.address_from_register Registers.register_a in
-    let destination = Memory.read_word memory (Memory.address_from_register Registers.register_bc) in
-    let destination = Memory.address_from_word destination in
-    Operations.load_word memory source destination;
+  | 0x0A -> (* ld a, (BC) *)
+    let destination = Memory.address_from_register Registers.register_a in
+    let source = Memory.read_word memory (Memory.address_from_register Registers.register_bc) in
+    let source = Memory.address_from_word destination in
+    Operations.load_byte memory source destination;
+    Operations.advance_pc memory 1;
+  | 0x1A -> (* ld a, (DE) *)
+    let destination = Memory.address_from_register Registers.register_a in
+    let source = Memory.read_word memory (Memory.address_from_register Registers.register_de) in
+    let source = Memory.address_from_word destination in
+    Operations.load_byte memory source destination;
+    Operations.advance_pc memory 1;
+  | 0x2A -> (* ld a, (HL+) *)
+    let destination = Memory.address_from_register Registers.register_a in
+    let source = Memory.read_word memory (Memory.address_from_register Registers.register_hl) in
+    let source = Memory.address_from_word destination in
+    Operations.load_byte memory source destination;
+    Operations.increment_word memory Registers.register_hl;
+    Operations.advance_pc memory 1;
+
+  | 0x3A -> (* ld a, (HL-) *)
+    let destination = Memory.address_from_register Registers.register_a in
+    let source = Memory.read_word memory (Memory.address_from_register Registers.register_hl) in
+    let source = Memory.address_from_word destination in
+    Operations.load_byte memory source destination;
+    Operations.decrement_word memory Registers.register_hl;
     Operations.advance_pc memory 1;
 
 
