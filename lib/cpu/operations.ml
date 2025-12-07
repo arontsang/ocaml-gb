@@ -24,8 +24,8 @@ type t = {
 let make(memory: Memory.t) =
 {
   add_byte = (fun (left: Memory.address) (right: Memory.address) (dst: Memory.address) ->
-    let left = Memory.read_byte memory left in
-    let right = Memory.read_byte memory right in
+    let left = memory.read_byte left in
+    let right = memory.read_byte right in
     let left = Stdint.Uint8.to_int left in
     let right = Stdint.Uint8.to_int right in
     let result = left + right in
@@ -35,11 +35,11 @@ let make(memory: Memory.t) =
     Registers.set_flag memory.registers Registers.HalfCarry half_carry;
     Registers.set_flag memory.registers Registers.Carry carry;
     Registers.set_flag memory.registers Registers.Subtract false;
-    Memory.write_byte memory dst (Stdint.Uint8.of_int result)
+    memory.write_byte dst (Stdint.Uint8.of_int result)
   );
   add_word = (fun(left: Memory.address) (right: Memory.address) (dst: Memory.address) ->
-    let left = Memory.read_word memory left in
-    let right = Memory.read_word memory right in
+    let left = memory.read_word left in
+    let right = memory.read_word right in
     let left = Stdint.Uint16.to_int left in
     let right = Stdint.Uint16.to_int right in
     let result = left + right in
@@ -49,11 +49,11 @@ let make(memory: Memory.t) =
     Registers.set_flag memory.registers Registers.HalfCarry half_carry;
     Registers.set_flag memory.registers Registers.Carry carry;
     Registers.set_flag memory.registers Registers.Subtract false;
-    Memory.write_word memory dst (Stdint.Uint16.of_int result);
+    memory.write_word dst (Stdint.Uint16.of_int result);
   );
   sub_byte = (fun(left: Memory.address) (right: Memory.address) (dst: Memory.address) ->
-    let left = Memory.read_byte memory left in
-    let right = Memory.read_byte memory right in
+    let left = memory.read_byte left in
+    let right = memory.read_byte right in
     let left = Stdint.Uint8.to_int left in
     let right = Stdint.Uint8.to_int right in
     let result = left - right in
@@ -64,109 +64,109 @@ let make(memory: Memory.t) =
     Registers.set_flag memory.registers Registers.Carry carry;
     Registers.set_flag memory.registers Registers.Subtract true;
     Registers.set_flag memory.registers Registers.Zero (result == 0);
-    Memory.write_byte memory dst (Stdint.Uint8.of_int result)
+    memory.write_byte dst (Stdint.Uint8.of_int result)
   );
   load_byte = (fun(src: Memory.address) (dst: Memory.address) ->
-    let value = Memory.read_byte memory src in
-    Memory.write_byte memory dst value
+    let value = memory.read_byte src in
+    memory.write_byte dst value
   );
   load_word = (fun(src: Memory.address) (dst: Memory.address) ->
-    let value = Memory.read_word memory src in
-    Memory.write_word memory dst value
+    let value = memory.read_word src in
+    memory.write_word dst value
   );
   increment_word = (fun (src: Registers.address) ->
     let (+) = Stdint.Uint16.(+) in
     let src = Memory.address_from_register src in
-    let value = Memory.read_word memory src in
+    let value = memory.read_word src in
     let value = Stdint.Uint16.one + value in
-    Memory.write_word memory src value
+    memory.write_word src value
   );
   decrement_word = (fun (src: Registers.address) ->
     let (-) = Stdint.Uint16.(-) in
     let src = Memory.address_from_register src in
-    let value = Memory.read_word memory src in
+    let value = memory.read_word src in
     let value = value - Stdint.Uint16.one in
-    Memory.write_word memory src value
+    memory.write_word src value
   );
   increment_byte = (fun (src: Registers.address) ->
     let (+) = Stdint.Uint8.(+) in
     let src = Memory.address_from_register src in
-    let value = Memory.read_byte memory src in
+    let value = memory.read_byte src in
     let value = Stdint.Uint8.one + value in
-    Memory.write_byte memory src value
+    memory.write_byte src value
   );
   decrement_byte = (fun (src: Registers.address) ->
     let (-) = Stdint.Uint8.(-) in
     let src = Memory.address_from_register src in
-    let value = Memory.read_byte memory src in
+    let value = memory.read_byte src in
     let value = value - Stdint.Uint8.one in
-    Memory.write_byte memory src value
+    memory.write_byte src value
   );
   rotate_left_carry = (fun (target: Registers.address) ->
     let target = Memory.address_from_register target in
-    let value = Memory.read_byte memory target in
+    let value = memory.read_byte target in
     let (+) = Stdint.Uint8.(+) in
     let carry = Stdint.Uint8.logand value (Stdint.Uint8.of_int 128) in
     let carry = Stdint.Uint8.shift_right carry 7 in
     let value = Stdint.Uint8.shift_left value 1 in
     let value = value + carry in
-    Memory.write_byte memory target value;
+    memory.write_byte target value;
     let ( * ) = Stdint.Uint8.( * ) in
     let flags = Memory.address_from_register Registers.register_flags in
     let flag_values = Stdint.Uint8.of_int 16 in
     let flag_values = carry * flag_values in
-    Memory.write_byte memory flags flag_values
+    memory.write_byte flags flag_values
   );
   rotate_left = (fun (target: Registers.address) ->
     let target = Memory.address_from_register target in
-    let value = Memory.read_byte memory target in
+    let value = memory.read_byte target in
     let carry = Stdint.Uint8.logand value (Stdint.Uint8.of_int 128) in
     let carry = Stdint.Uint8.shift_right carry 7 in
     let value = Stdint.Uint8.shift_left value 1 in
-    Memory.write_byte memory target value;
+    memory.write_byte target value;
     let ( * ) = Stdint.Uint8.( * ) in
     let flags = Memory.address_from_register Registers.register_flags in
     let flag_values = Stdint.Uint8.of_int 16 in
     let flag_values = carry * flag_values in
-    Memory.write_byte memory flags flag_values
+    memory.write_byte flags flag_values
   );
   rotate_right_carry = (fun (target: Registers.address) ->
     let target = Memory.address_from_register target in
-    let value = Memory.read_byte memory target in
+    let value = memory.read_byte target in
     let carry = Stdint.Uint8.logand value Stdint.Uint8.one in
     let ( * ) = Stdint.Uint8.( * ) in
     let flags = Memory.address_from_register Registers.register_flags in
     let flag_values = Stdint.Uint8.of_int 16 in
     let flag_values = carry * flag_values in
-    Memory.write_byte memory flags flag_values;
+    memory.write_byte flags flag_values;
     let (+) = Stdint.Uint8.(+) in
     let carry = Stdint.Uint8.shift_left carry 7 in
     let value = Stdint.Uint8.shift_right value 1 in
     let value = value + carry in
-    Memory.write_byte memory target value
+    memory.write_byte target value
   );
   rotate_right = (fun (target: Registers.address) ->
     let target = Memory.address_from_register target in
-    let value = Memory.read_byte memory target in
+    let value = memory.read_byte target in
     let carry = Stdint.Uint8.logand value Stdint.Uint8.one in
     let ( * ) = Stdint.Uint8.( * ) in
     let flags = Memory.address_from_register Registers.register_flags in
     let flag_values = Stdint.Uint8.of_int 16 in
     let flag_values = carry * flag_values in
-    Memory.write_byte memory flags flag_values;
+    memory.write_byte flags flag_values;
     let value = Stdint.Uint8.shift_right value 1 in
     let value = value in
-    Memory.write_byte memory target value
+    memory.write_byte target value
   );
   read_word_from_program = (fun (): Stdint.Uint16.t ->
     let pc = Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
     let pc = Memory.address_from_word pc in
-    Memory.read_word memory pc
+    memory.read_word pc
   );
   jump_relative = (fun (): unit ->
     let offset = Stdint.Uint16.add !(memory.registers.pc) Stdint.Uint16.one in
     let offset = Memory.address_from_word offset in
-    let offset = Memory.read_byte memory offset in
+    let offset = memory.read_byte offset in
     let offset = Stdint.Uint8.to_int8 offset in
     let offset = Stdint.Int8.to_int offset in
     let pc = !(memory.registers.pc) in
@@ -181,7 +181,7 @@ let make(memory: Memory.t) =
     memory.registers.pc := !(memory.registers.pc) + size
   );
   daa = (fun () ->
-    let value = Memory.read_byte memory (Memory.address_from_register Registers.register_a) in
+    let value = memory.read_byte (Memory.address_from_register Registers.register_a) in
     let value = Stdint.Uint8.to_int value in
     let half_carry = Registers.get_flag memory.registers Registers.HalfCarry in
     let carry = Registers.get_flag memory.registers Registers.Carry in
@@ -204,6 +204,6 @@ let make(memory: Memory.t) =
     let _ = Registers.set_flag memory.registers Registers.Carry (correction >= 0x60) in
     let _ = Registers.set_flag memory.registers Registers.Zero (value == 0) in
     let value = Stdint.Uint8.of_int value in
-    Memory.write_byte memory (Memory.address_from_register Registers.register_a) value
+    memory.write_byte (Memory.address_from_register Registers.register_a) value
   );
 }
