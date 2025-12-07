@@ -571,5 +571,73 @@ let make(memory: Memory.t) =
               let target = Registers.register_a in
               let left = memory.read_byte (Memory.address_from_register target) in
               ops.adc_to_a left
+
+
+            | 0x90 ->
+              let src = Memory.address_from_register Registers.register_b in
+              let dst = Memory.address_from_register Registers.register_a in
+              ops.sub_byte src dst dst
+            | 0x91 ->
+              let src = Memory.address_from_register Registers.register_c in
+              let dst = Memory.address_from_register Registers.register_a in
+              ops.sub_byte src dst dst
+            | 0x92 ->
+              let src = Memory.address_from_register Registers.register_d in
+              let dst = Memory.address_from_register Registers.register_a in
+              ops.sub_byte src dst dst
+            | 0x93 ->
+              let src = Memory.address_from_register Registers.register_e in
+              let dst = Memory.address_from_register Registers.register_a in
+              ops.sub_byte src dst dst
+            | 0x94 ->
+              let src = Memory.address_from_register Registers.register_h in
+              let dst = Memory.address_from_register Registers.register_a in
+              ops.sub_byte src dst dst
+            | 0x95 ->
+              let src = Memory.address_from_register Registers.register_l in
+              let dst = Memory.address_from_register Registers.register_a in
+              ops.sub_byte src dst dst
+            | 0x96 ->
+              let src_address = Memory.address_from_register Registers.register_hl in
+              let src = Memory.address_from_word (memory.read_word src_address) in
+              let dst = Memory.address_from_register Registers.register_a in
+              ops.sub_byte src dst dst
+            | 0x97 ->
+              let src = Memory.address_from_register Registers.register_a in
+              let dst = Memory.address_from_register Registers.register_a in
+              ops.sub_byte src dst dst
+            | 0x98 ->
+              let target = Registers.register_b in
+              let left = memory.read_byte (Memory.address_from_register target) in
+              ops.sbc_to_a left
+            | 0x99 ->
+              let target = Registers.register_c in
+              let left = memory.read_byte (Memory.address_from_register target) in
+              ops.sbc_to_a left
+            | 0x9A ->
+              let target = Registers.register_d in
+              let left = memory.read_byte (Memory.address_from_register target) in
+              ops.sbc_to_a left
+            | 0x9B ->
+              let target = Registers.register_e in
+              let left = memory.read_byte (Memory.address_from_register target) in
+              ops.sbc_to_a left
+            | 0x9C ->
+              let target = Registers.register_h in
+              let left = memory.read_byte (Memory.address_from_register target) in
+              ops.sbc_to_a left
+            | 0x9D ->
+              let target = Registers.register_l in
+              let left = memory.read_byte (Memory.address_from_register target) in
+              ops.sbc_to_a left
+            | 0x9E ->
+              let src = memory.read_word (Memory.address_from_register Registers.register_hl) in
+              let src = Memory.address_from_word src in
+              let left = memory.read_byte src in
+              ops.sbc_to_a left
+            | 0x9F ->
+              let target = Registers.register_a in
+              let left = memory.read_byte (Memory.address_from_register target) in
+              ops.sbc_to_a left
       | _ -> raise (Failure "Unrecognized instruction")
   }
