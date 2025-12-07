@@ -709,5 +709,40 @@ let make(memory: Memory.t) =
               let src = Memory.address_from_register Registers.register_a in
               let src = memory.read_byte src in
               ops.xor_to_a src
+
+
+            | 0xB0 ->
+              let src = Memory.address_from_register Registers.register_b in
+              let src = memory.read_byte src in
+              ops.or_to_a src
+            | 0xB1 ->
+              let src = Memory.address_from_register Registers.register_c in
+              let src = memory.read_byte src in
+              ops.or_to_a src
+            | 0xB2 ->
+              let src = Memory.address_from_register Registers.register_d in
+              let src = memory.read_byte src in
+              ops.or_to_a src
+            | 0xB3 ->
+              let src = Memory.address_from_register Registers.register_e in
+              let src = memory.read_byte src in
+              ops.or_to_a src
+            | 0xB4 ->
+              let src = Memory.address_from_register Registers.register_h in
+              let src = memory.read_byte src in
+              ops.or_to_a src
+            | 0xB5 ->
+              let src = Memory.address_from_register Registers.register_l in
+              let src = memory.read_byte src in
+              ops.or_to_a src
+            | 0xB6 ->
+              let src = memory.read_word (Memory.address_from_register Registers.register_hl) in
+              let src = Memory.address_from_word src in
+              let left = memory.read_byte src in
+              ops.or_to_a left
+            | 0xB7 ->
+              let src = Memory.address_from_register Registers.register_a in
+              let src = memory.read_byte src in
+              ops.or_to_a src
       | _ -> raise (Failure "Unrecognized instruction")
   }

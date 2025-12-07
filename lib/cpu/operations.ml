@@ -23,6 +23,7 @@ type t = {
 
   and_to_a: Stdint.uint8 -> unit;
   xor_to_a: Stdint.uint8 -> unit;
+  or_to_a: Stdint.uint8 -> unit;
 };;
 
 
@@ -101,6 +102,17 @@ let make(memory: Memory.t) =
     memory.write_byte dst result
   );
   xor_to_a =(fun (left: Stdint.uint8): unit ->
+    let dst = Memory.address_from_register Registers.register_a in
+    let right = memory.read_byte dst in
+    let result = Stdint.Uint8.logxor left right in
+    let flags = match Stdint.Uint8.to_int result with
+      | 0 -> 0x80
+      | _ -> 0x00 in
+    let flags = Stdint.Uint8.of_int flags in
+    memory.write_byte (Memory.address_from_register Registers.register_flags) flags;
+    memory.write_byte dst result
+  );
+  or_to_a =(fun (left: Stdint.uint8): unit ->
     let dst = Memory.address_from_register Registers.register_a in
     let right = memory.read_byte dst in
     let result = Stdint.Uint8.logxor left right in
