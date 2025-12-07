@@ -20,6 +20,9 @@ type t = {
   jump_relative: unit ->  unit;
   advance_pc: int -> unit;
   daa: unit ->  unit;
+
+  and_to_a: Stdint.uint8 -> unit;
+  xor_to_a: Stdint.uint8 -> unit;
 };;
 
 
@@ -85,6 +88,30 @@ let make(memory: Memory.t) =
     Registers.set_flag memory.registers Registers.Zero (result == 0);
     memory.write_byte dst (Stdint.Uint8.of_int result)
   );
+
+  and_to_a =(fun (left: Stdint.uint8): unit ->
+    let dst = Memory.address_from_register Registers.register_a in
+    let right = memory.read_byte dst in
+    let result = Stdint.Uint8.logand left right in
+    let flags = match Stdint.Uint8.to_int result with
+      | 0 -> 0xA0
+      | _ -> 0x20 in
+    let flags = Stdint.Uint8.of_int flags in
+    memory.write_byte (Memory.address_from_register Registers.register_flags) flags;
+    memory.write_byte dst result
+  );
+  xor_to_a =(fun (left: Stdint.uint8): unit ->
+    let dst = Memory.address_from_register Registers.register_a in
+    let right = memory.read_byte dst in
+    let result = Stdint.Uint8.logxor left right in
+    let flags = match Stdint.Uint8.to_int result with
+      | 0 -> 0x80
+      | _ -> 0x00 in
+    let flags = Stdint.Uint8.of_int flags in
+    memory.write_byte (Memory.address_from_register Registers.register_flags) flags;
+    memory.write_byte dst result
+  );
+
   sbc_to_a = (fun (left: Stdint.Uint8.t): unit ->
     let carry = match Registers.get_flag memory.registers Registers.Carry with
       | true -> 1
