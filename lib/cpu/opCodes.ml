@@ -405,45 +405,103 @@ let make(memory: Memory.t) =
         reg_load Registers.register_a Registers.register_e
 
 
-      | 0x60 -> (* ld register register *)
-        reg_load Registers.register_b Registers.register_h
-      | 0x61 -> (* ld register register *)
-        reg_load Registers.register_c Registers.register_h
-      | 0x62 -> (* ld register register *)
-        reg_load Registers.register_d Registers.register_h
-      | 0x63 -> (* ld register register *)
-        reg_load Registers.register_e Registers.register_h
-      | 0x64 -> (* ld register register *)
-        reg_load Registers.register_h Registers.register_h
-      | 0x65 -> (* ld register register *)
-        reg_load Registers.register_l Registers.register_h
-      | 0x66 -> (* ld register register *)
-        let source = memory.read_word (Memory.address_from_register Registers.register_hl) in
-        let source = Memory.address_from_word source in
-        ops.load_byte  source (Memory.address_from_register Registers.register_h);
-        ops.advance_pc  1;
-      | 0x67 -> (* ld register register *)
-        reg_load Registers.register_a Registers.register_h
+            | 0x60 -> (* ld register register *)
+              reg_load Registers.register_b Registers.register_h
+            | 0x61 -> (* ld register register *)
+              reg_load Registers.register_c Registers.register_h
+            | 0x62 -> (* ld register register *)
+              reg_load Registers.register_d Registers.register_h
+            | 0x63 -> (* ld register register *)
+              reg_load Registers.register_e Registers.register_h
+            | 0x64 -> (* ld register register *)
+              reg_load Registers.register_h Registers.register_h
+            | 0x65 -> (* ld register register *)
+              reg_load Registers.register_l Registers.register_h
+            | 0x66 -> (* ld register register *)
+              let source = memory.read_word (Memory.address_from_register Registers.register_hl) in
+              let source = Memory.address_from_word source in
+              ops.load_byte  source (Memory.address_from_register Registers.register_h);
+              ops.advance_pc  1;
+            | 0x67 -> (* ld register register *)
+              reg_load Registers.register_a Registers.register_h
 
-      | 0x68 -> (* ld register register *)
-        reg_load Registers.register_b Registers.register_l
-      | 0x69 -> (* ld register register *)
-        reg_load Registers.register_c Registers.register_l
-      | 0x6a -> (* ld register register *)
-        reg_load Registers.register_d Registers.register_l
-      | 0x6b -> (* ld register register *)
-        reg_load Registers.register_e Registers.register_l
-      | 0x6c -> (* ld register register *)
-        reg_load Registers.register_h Registers.register_l
-      | 0x6d -> (* ld register register *)
-        reg_load Registers.register_l Registers.register_l
-      | 0x6e -> (* ld register register *)
-        let source = memory.read_word (Memory.address_from_register Registers.register_hl) in
-        let source = Memory.address_from_word source in
-        ops.load_byte  source (Memory.address_from_register Registers.register_l);
-        ops.advance_pc  1;
-      | 0x6f -> (* ld register register *)
-        reg_load Registers.register_a Registers.register_l
+            | 0x68 -> (* ld register register *)
+              reg_load Registers.register_b Registers.register_l
+            | 0x69 -> (* ld register register *)
+              reg_load Registers.register_c Registers.register_l
+            | 0x6a -> (* ld register register *)
+              reg_load Registers.register_d Registers.register_l
+            | 0x6b -> (* ld register register *)
+              reg_load Registers.register_e Registers.register_l
+            | 0x6c -> (* ld register register *)
+              reg_load Registers.register_h Registers.register_l
+            | 0x6d -> (* ld register register *)
+              reg_load Registers.register_l Registers.register_l
+            | 0x6e -> (* ld register register *)
+              let source = memory.read_word (Memory.address_from_register Registers.register_hl) in
+              let source = Memory.address_from_word source in
+              ops.load_byte  source (Memory.address_from_register Registers.register_l);
+              ops.advance_pc  1;
+            | 0x6f -> (* ld register register *)
+              reg_load Registers.register_a Registers.register_l
+
+
+
+            | 0x70 ->
+              let source_address = memory.read_word (Memory.address_from_register Registers.register_hl) in
+              let value = memory.read_byte (Memory.address_from_word source_address) in
+              let dst = Memory.address_from_register Registers.register_b in
+              memory.write_byte dst value
+            | 0x71 ->
+              let source_address = memory.read_word (Memory.address_from_register Registers.register_hl) in
+              let value = memory.read_byte (Memory.address_from_word source_address) in
+              let dst = Memory.address_from_register Registers.register_c in
+              memory.write_byte dst value
+            | 0x72 ->
+              let source_address = memory.read_word (Memory.address_from_register Registers.register_hl) in
+              let value = memory.read_byte (Memory.address_from_word source_address) in
+              let dst = Memory.address_from_register Registers.register_d in
+              memory.write_byte dst value
+            | 0x73 ->
+              let source_address = memory.read_word (Memory.address_from_register Registers.register_hl) in
+              let value = memory.read_byte (Memory.address_from_word source_address) in
+              let dst = Memory.address_from_register Registers.register_e in
+              memory.write_byte dst value
+            | 0x74 ->
+              let source_address = memory.read_word (Memory.address_from_register Registers.register_hl) in
+              let value = memory.read_byte (Memory.address_from_word source_address) in
+              let dst = Memory.address_from_register Registers.register_h in
+              memory.write_byte dst value
+            | 0x75 ->
+              let source_address = memory.read_word (Memory.address_from_register Registers.register_hl) in
+              let value = memory.read_byte (Memory.address_from_word source_address) in
+              let dst = Memory.address_from_register Registers.register_l in
+              memory.write_byte dst value
+            | 0x77 ->
+              let source_address = memory.read_word (Memory.address_from_register Registers.register_hl) in
+              let value = memory.read_byte (Memory.address_from_word source_address) in
+              let dst = Memory.address_from_register Registers.register_a in
+              memory.write_byte dst value
+
+            | 0x78 -> (* ld register register *)
+              reg_load Registers.register_b Registers.register_a
+            | 0x79 -> (* ld register register *)
+              reg_load Registers.register_c Registers.register_a
+            | 0x7a -> (* ld register register *)
+              reg_load Registers.register_d Registers.register_a
+            | 0x7b -> (* ld register register *)
+              reg_load Registers.register_e Registers.register_a
+            | 0x7c -> (* ld register register *)
+              reg_load Registers.register_h Registers.register_a
+            | 0x7d -> (* ld register register *)
+              reg_load Registers.register_l Registers.register_a
+            | 0x7e -> (* ld register register *)
+              let source = memory.read_word (Memory.address_from_register Registers.register_hl) in
+              let source = Memory.address_from_word source in
+              ops.load_byte  source (Memory.address_from_register Registers.register_a);
+              ops.advance_pc  1;
+            | 0x7f -> (* ld register register *)
+              reg_load Registers.register_a Registers.register_a
 
       | _ -> raise (Failure "Unrecognized instruction")
   }
