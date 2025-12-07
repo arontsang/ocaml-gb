@@ -2,6 +2,7 @@
 type t = {
   (* foo: int; *)
   add_byte: Memory.address -> Memory.address -> Memory.address -> unit;
+  adc_to_a: Stdint.uint8 -> unit;
   add_word: Memory.address -> Memory.address -> Memory.address -> unit;
   sub_byte: Memory.address -> Memory.address -> Memory.address -> unit;
   load_byte: Memory.address -> Memory.address -> unit;
@@ -29,6 +30,23 @@ let make(memory: Memory.t) =
     let left = Stdint.Uint8.to_int left in
     let right = Stdint.Uint8.to_int right in
     let result = left + right in
+    let carry = result > 0xFF in
+    let (&) = Int.logand in
+    let half_carry = (left & 0x0F) + (right & 0x0F) > 0x0F in
+    Registers.set_flag memory.registers Registers.HalfCarry half_carry;
+    Registers.set_flag memory.registers Registers.Carry carry;
+    Registers.set_flag memory.registers Registers.Subtract false;
+    memory.write_byte dst (Stdint.Uint8.of_int result)
+  );
+  adc_to_a = (fun (left: Stdint.Uint8.t): unit ->
+    let carry = match Registers.get_flag memory.registers Registers.Carry with
+      | true -> 1
+      | false -> 0 in
+    let left = Stdint.Uint8.to_int left in
+    let dst = Memory.address_from_register Registers.register_a in
+    let right = memory.read_byte dst in
+    let right = Stdint.Uint8.to_int right in
+    let result = left + right + carry in
     let carry = result > 0xFF in
     let (&) = Int.logand in
     let half_carry = (left & 0x0F) + (right & 0x0F) > 0x0F in
